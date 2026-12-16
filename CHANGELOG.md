@@ -6,6 +6,7 @@ All notable changes to this plugin are documented here.
 
 ### Added
 
+- feat: add the Elastic MCP Service connector (#42)
 - chore: sync agent-skills 0.9.0 (#41)
 - chore: sync agent-skills 0.8.0 (#28)
 
