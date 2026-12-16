@@ -15,7 +15,7 @@
   },
   "description": {
     "short": "Skills and docs for building with Elasticsearch, Kibana, and Elastic Cloud.",
-    "full": "Elastic's official Copilot Cowork plugin for the Elastic platform. Includes agent skills for Elastic Cloud (onboarding, project provisioning), Elasticsearch (ES|QL, ingest, index design, reindexing, search relevance, query optimization, cluster health, anomaly detection, onboarding) and Kibana (dashboards, alerting rules, workflows, Agent Builder, anomaly detection), plus the Elastic Docs MCP server for searching and retrieving Elastic documentation."
+    "full": "Elastic's official Copilot Cowork plugin for the Elastic platform. Includes agent skills for Elastic Cloud (onboarding, project provisioning), Elasticsearch (ES|QL, ingest, index design, reindexing, search relevance, query optimization, cluster health, anomaly detection, onboarding) and Kibana (dashboards, alerting rules, workflows, Agent Builder, anomaly detection, cases), plus the Elastic Docs MCP server for searching Elastic documentation and the Elastic MCP Service for working directly with your own data.\n\nAfter you sign in with your Elastic Cloud account, Copilot can run ES|QL queries, explore indices, investigate logs, manage Kibana saved objects and cases, and create or update Serverless projects.\n\nThis connection can change data, not only read it. Copilot acts with the permissions of the Elastic account you sign in with, across every organization and Serverless project that account can access. You cannot limit the connection to selected projects or to read-only access, so sign in with an account whose roles match what you are willing to let Copilot do.\n\nRequirements: an Elastic Cloud account and a Serverless project. Elastic Cloud Hosted deployments, self-managed clusters, and projects that use private connectivity or traffic filters are not supported. A Microsoft 365 administrator must consent to the plugin before you can use it. To get started, create an account at https://cloud.elastic.co."
   },
   "icons": {
     "color": "color.png",
@@ -91,6 +91,20 @@
           "mcpServerUrl": "https://www.elastic.co/docs/_mcp/",
           "authorization": {
             "type": "None"
+          }
+        }
+      }
+    },
+    {
+      "id": "elastic-mcp",
+      "displayName": "Elastic MCP",
+      "description": "Query and manage your Elastic Cloud Serverless projects: run ES|QL queries, explore indices, investigate logs, and manage Kibana saved objects, cases, and Serverless projects. Acts with the permissions of the signed-in Elastic Cloud account and can read, write, and delete data.",
+      "toolSource": {
+        "remoteMcpServer": {
+          "mcpServerUrl": "https://mcp.elastic.co/mcp",
+          "authorization": {
+            "type": "OAuthPluginVault",
+            "referenceId": "NGZhOTRiN2QtYTc0My00ODZmLWFiY2MtNmMyNzZjNDRjZjRiIyNmZDliYzNhYy02NmE0LTQwMjgtYWNjMy02MjY1NzRiZWY1ZTY="
           }
         }
       }

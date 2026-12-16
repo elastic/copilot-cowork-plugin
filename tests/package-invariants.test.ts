@@ -45,7 +45,7 @@ interface AgentSkillEntry {
 
 interface RemoteMcpServer {
   mcpServerUrl: string;
-  authorization?: { type: string };
+  authorization?: { type: string; referenceId?: string };
 }
 
 interface ToolSource {
@@ -305,6 +305,61 @@ describe('package invariants', () => {
       if (mcpUrl !== undefined && !mcpUrl.startsWith('https://')) {
         failures.push(
           `connector '${connector.id}' mcpServerUrl must start with https://: '${mcpUrl}'`,
+        );
+      }
+    }
+    expect(failures).toEqual([]);
+  });
+
+  // -------------------------------------------------------------------------
+  // Connector authorization: referenceId required unless type is None
+  // -------------------------------------------------------------------------
+
+  it('connector authorization carries a referenceId unless type is None', () => {
+    // Cowork is stricter than the v1.29 schema here: `referenceId` is required
+    // for every authorization type except `None`, and must be absent for `None`.
+    // Max length is 128 chars.
+    // The v1.29 schema enum also allows `AzureKeyVault`, but Cowork does not:
+    // its docs list only these four for a remote MCP connector. `atk validate`
+    // already enforces the schema, so this check enforces the narrower Cowork
+    // rule, which is the one that decides whether a package actually works.
+    const VALID_TYPES = [
+      'None',
+      'OAuthPluginVault',
+      'ApiKeyPluginVault',
+      'DynamicClientRegistration',
+    ];
+
+    const connectors = manifest.agentConnectors ?? [];
+    const failures: string[] = [];
+
+    for (const connector of connectors) {
+      const auth = connector.toolSource?.remoteMcpServer?.authorization;
+      if (auth === undefined) continue; // omitting authorization is allowed
+
+      if (!VALID_TYPES.includes(auth.type)) {
+        failures.push(
+          `connector '${connector.id}' has unknown authorization type '${auth.type}'`,
+        );
+        continue;
+      }
+
+      if (auth.type === 'None') {
+        if (auth.referenceId !== undefined) {
+          failures.push(
+            `connector '${connector.id}' has type 'None' but also a referenceId`,
+          );
+        }
+        continue;
+      }
+
+      if (auth.referenceId === undefined || auth.referenceId.length === 0) {
+        failures.push(
+          `connector '${connector.id}' has type '${auth.type}' but no referenceId`,
+        );
+      } else if (auth.referenceId.length > 128) {
+        failures.push(
+          `connector '${connector.id}' referenceId is ${auth.referenceId.length} chars; limit is 128`,
         );
       }
     }
