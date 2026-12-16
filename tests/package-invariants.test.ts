@@ -319,12 +319,15 @@ describe('package invariants', () => {
     // Cowork is stricter than the v1.29 schema here: `referenceId` is required
     // for every authorization type except `None`, and must be absent for `None`.
     // Max length is 128 chars.
+    // The v1.29 schema enum also allows `AzureKeyVault`, but Cowork does not:
+    // its docs list only these four for a remote MCP connector. `atk validate`
+    // already enforces the schema, so this check enforces the narrower Cowork
+    // rule, which is the one that decides whether a package actually works.
     const VALID_TYPES = [
       'None',
       'OAuthPluginVault',
       'ApiKeyPluginVault',
       'DynamicClientRegistration',
-      'AzureKeyVault',
     ];
 
     const connectors = manifest.agentConnectors ?? [];
